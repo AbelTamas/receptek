@@ -5,9 +5,14 @@ require_once 'config.php';
 <html lang="hu">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HűtőMágnes - Receptgyűjtemény</title>
     <link rel="stylesheet" href="style.css">
     <style>
+        main.container {
+            flex: 1;
+            min-width: 0;
+        }
         .about-card {
             background: #fff;
             padding: 40px;
@@ -56,6 +61,44 @@ require_once 'config.php';
             margin-top: 20px;
             border-top: 1px solid #eee;
             padding-top: 15px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+                overflow-x: hidden;
+            }
+            .sidebar {
+                width: 100%;
+            }
+            .nav-links {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+            .nav-links li:last-child,
+            .menu-kilepes {
+                margin-top: 8px;
+            }
+            .nav-links li a:hover {
+                transform: none;
+            }
+            main.container {
+                padding: 18px 14px;
+            }
+            .about-card {
+                padding: 22px 18px;
+                margin: 12px auto;
+            }
+            .about-card h1 {
+                font-size: 1.55rem;
+            }
+            .about-card p {
+                font-size: 1rem;
+            }
+            .creators-box {
+                padding: 16px;
+            }
         }
     </style>
 </head>

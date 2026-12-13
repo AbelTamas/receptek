@@ -179,7 +179,6 @@ function getSeasonalRecommendations(string $season): array
 
     $seasonData = $data[$season] ?? $data['osz'];
 
-    // Biztosítjuk, hogy forrásonként pontosan 5 elem legyen, és meglegyen a cél URL
     foreach ($seasonData as $sourceKey => &$items) {
         $items = array_slice($items, 0, 5);
         foreach ($items as &$item) {
@@ -285,6 +284,7 @@ $visibleSources = ($activeSource === 'all')
 <html lang="hu">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ajánlott receptek - HűtőMágnes</title>
     <link rel="stylesheet" href="style.css">
     <style>
@@ -564,6 +564,40 @@ $visibleSources = ($activeSource === 'all')
         @media (max-width: 860px) {
             .sources-grid {
                 grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+                overflow-x: hidden;
+                background-attachment: scroll, scroll;
+            }
+            .sidebar {
+                width: 100%;
+            }
+            .nav-links {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+            .nav-links li:last-child,
+            .menu-kilepes {
+                margin-top: 8px;
+            }
+            .nav-links li a:hover {
+                transform: none;
+            }
+            .main-content {
+                padding: 18px 14px;
+            }
+            .wc-panel {
+                padding: 16px;
+                border-radius: 16px;
+                margin-bottom: 16px;
+            }
+            .wc-hero h1 {
+                font-size: 1.55rem;
             }
         }
 

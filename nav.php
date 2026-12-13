@@ -12,7 +12,7 @@ $username = isset($_SESSION['username']) ? $_SESSION['username'] : 'Felhasznál�
         <ul class="nav-links">
             <li>
                 <a href="index.php" class="menu-receptek">
-                    <span class="menu-icon">📖</span> Receptek böngészése
+                    <span class="menu-icon">📖</span> Kedvenc receptek
                 </a>
             </li>
             <li>

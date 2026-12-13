@@ -162,3 +162,70 @@ button:hover {
     box-shadow: 0 3px 8px rgba(0,0,0,0.06);
     margin-top: 20px;
 }
+
+/* Reszponzív finomítások (tablet és mobil) */
+@media (max-width: 768px) {
+    body {
+        flex-direction: column;
+        overflow-x: hidden;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 16px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .nav-brand {
+        margin-bottom: 14px;
+        padding-bottom: 12px;
+        font-size: 1.25rem;
+    }
+
+    .nav-links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .nav-links li a {
+        padding: 10px 12px;
+        font-size: 0.92rem;
+        gap: 8px;
+    }
+
+    .nav-links li a:hover {
+        transform: none;
+    }
+
+    .main-content {
+        padding: 20px 16px;
+        overflow-x: hidden;
+    }
+
+    .recipe-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .recipe-card,
+    .search-box,
+    .result-container,
+    .about-card {
+        padding: 18px;
+        margin-top: 14px;
+    }
+
+    .login-card {
+        width: auto;
+        max-width: 380px;
+        margin: 40px 16px;
+        padding: 24px 20px;
+    }
+}
+
+@media (max-width: 420px) {
+    .nav-links {
+        grid-template-columns: 1fr;
+    }
+}

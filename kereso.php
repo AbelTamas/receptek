@@ -96,6 +96,7 @@ $sampleSearches = [
 <html lang="hu">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Recept kereső - HűtőMágnes</title>
     <link rel="stylesheet" href="style.css">
     <style>
@@ -163,6 +164,7 @@ $sampleSearches = [
 
         .search-form-row input[type="text"] {
             flex: 1;
+            min-width: 0;
             padding: 13px 16px;
             border: 1.5px solid rgba(155, 126, 102, 0.35);
             border-radius: 14px;
@@ -219,7 +221,9 @@ $sampleSearches = [
             display: inline-flex;
             align-items: center;
             width: auto;
-            white-space: nowrap;
+            max-width: 100%;
+            white-space: normal;
+            text-align: left;
             border: 1px dashed rgba(138, 108, 86, 0.45);
             background: rgba(255, 248, 234, 0.92);
             color: #4f433d;
@@ -247,6 +251,7 @@ $sampleSearches = [
 
         .sources-actions {
             display: flex;
+            flex-wrap: wrap;
             gap: 8px;
         }
 
@@ -360,6 +365,7 @@ $sampleSearches = [
             display: flex;
             align-items: center;
             gap: 14px;
+            min-width: 0;
         }
 
         .source-badge {
@@ -422,6 +428,42 @@ $sampleSearches = [
             font-weight: 600;
             margin-top: 14px;
             font-size: 0.92rem;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+                overflow-x: hidden;
+                background-attachment: scroll, scroll;
+            }
+            .sidebar {
+                width: 100%;
+            }
+            .nav-links {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+            .nav-links li:last-child,
+            .menu-kilepes {
+                margin-top: 8px;
+            }
+            .nav-links li a:hover {
+                transform: none;
+            }
+            .main-content {
+                padding: 18px 14px;
+            }
+            .wc-hero,
+            .search-box,
+            .result-container {
+                padding: 18px 16px;
+                border-radius: 16px;
+                margin-bottom: 16px;
+            }
+            .wc-hero h1 {
+                font-size: 1.55rem;
+            }
         }
 
         @media (max-width: 640px) {
