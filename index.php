@@ -19,8 +19,23 @@ if ($kivalasztott_evszak !== 'mind') {
 $receptek = [];
 if ($result && $result->num_rows > 0) {
     while ($row = $result->fetch_assoc()) {
+        $row['id'] = (int)$row['id'];
+        $row['husmentes'] = (int)$row['husmentes'];
         $receptek[] = $row;
     }
+}
+
+$kedvencIds = [];
+if (isset($_SESSION['user_id'])) {
+    $uid = (int)$_SESSION['user_id'];
+    $favStmt = $conn->prepare("SELECT recept_id FROM kedvencek WHERE felhasznalo_id = ?");
+    $favStmt->bind_param("i", $uid);
+    $favStmt->execute();
+    $favRes = $favStmt->get_result();
+    while ($f = $favRes->fetch_assoc()) {
+        $kedvencIds[(int)$f['recept_id']] = true;
+    }
+    $favStmt->close();
 }
 ?>
 <!DOCTYPE html>
@@ -65,15 +80,33 @@ if ($result && $result->num_rows > 0) {
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
         }
-        .open-recipe-btn {
+        .card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
             margin-top: 10px;
+        }
+        .open-recipe-btn,
+        .fav-toggle-btn {
             padding: 8px 12px;
             border: none;
             border-radius: 5px;
-            background: #2c6e49;
-            color: #fff;
             cursor: pointer;
             font-size: 0.9rem;
+        }
+        .open-recipe-btn {
+            background: #2c6e49;
+            color: #fff;
+        }
+        .fav-toggle-btn {
+            background: #f3ece4;
+            color: #3d2c24;
+            border: 1px solid #cbb9a8;
+        }
+        .fav-toggle-btn.is-fav {
+            background: #d95d39;
+            color: #fff;
+            border-color: #d95d39;
         }
         .recipe-modal-backdrop {
             display: none;
@@ -182,6 +215,7 @@ if ($result && $result->num_rows > 0) {
         <div class="recipe-grid">
             <?php if (!empty($receptek)): ?>
                 <?php foreach ($receptek as $index => $row): ?>
+                    <?php $isFav = isset($kedvencIds[(int)$row['id']]); ?>
                     <div class="recipe-card" data-index="<?php echo (int)$index; ?>">
                         <h3><?php echo htmlspecialchars($row['cim'], ENT_QUOTES, 'UTF-8'); ?></h3>
                         <p><?php echo htmlspecialchars($row['leiras'], ENT_QUOTES, 'UTF-8'); ?></p>
@@ -189,8 +223,18 @@ if ($result && $result->num_rows > 0) {
                             Szerző: <?php echo htmlspecialchars($row['szerzo'], ENT_QUOTES, 'UTF-8'); ?> |
                             Évszak: <?php echo htmlspecialchars($row['evszak'], ENT_QUOTES, 'UTF-8'); ?> |
                             <?php echo ((int)$row['husmentes'] === 1) ? 'Húsmentes' : 'Húsos'; ?>
-                        </small><br>
-                        <button type="button" class="open-recipe-btn">Recept megnyitása</button>
+                        </small>
+                        <div class="card-actions">
+                            <button type="button" class="open-recipe-btn">Recept megnyitása</button>
+                            <button
+                                type="button"
+                                class="fav-toggle-btn <?php echo $isFav ? 'is-fav' : ''; ?>"
+                                data-id="<?php echo (int)$row['id']; ?>"
+                                aria-pressed="<?php echo $isFav ? 'true' : 'false'; ?>"
+                            >
+                                <?php echo $isFav ? '♥ Kedvenc' : '♡ Kedvenc'; ?>
+                            </button>
+                        </div>
                     </div>
                 <?php endforeach; ?>
             <?php else: ?>
@@ -241,6 +285,40 @@ if ($result && $result->num_rows > 0) {
         document.querySelectorAll('.recipe-card').forEach((card) => {
             card.addEventListener('click', () => {
                 receptMegnyitasa(Number(card.dataset.index));
+            });
+        });
+
+        document.querySelectorAll('.fav-toggle-btn').forEach((btn) => {
+            btn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                const receptId = Number(btn.dataset.id);
+                if (!receptId) return;
+
+                try {
+                    const res = await fetch('api/kedvencek.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ recept_id: receptId })
+                    });
+
+                    if (res.status === 401) {
+                        window.location.href = 'login.php';
+                        return;
+                    }
+
+                    const data = await res.json();
+                    if (!res.ok) {
+                        alert(data.error || 'Nem sikerült frissíteni a kedvencet.');
+                        return;
+                    }
+
+                    const isFav = Boolean(data.kedvenc);
+                    btn.classList.toggle('is-fav', isFav);
+                    btn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+                    btn.textContent = isFav ? '♥ Kedvenc' : '♡ Kedvenc';
+                } catch (err) {
+                    alert('Hálózati hiba a kedvencek mentésekor.');
+                }
             });
         });
 

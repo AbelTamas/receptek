@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 require_once __DIR__ . '/../config.php';
 header('Content-Type: application/json; charset=utf-8');
 
@@ -30,6 +31,15 @@ function read_json_body(): array {
     return $data;
 }
 
+function normalize_recipe_row(array $row): array {
+    $row['id'] = (int)$row['id'];
+    $row['felhasznalo_id'] = isset($row['felhasznalo_id']) && $row['felhasznalo_id'] !== null
+        ? (int)$row['felhasznalo_id']
+        : null;
+    $row['husmentes'] = (int)$row['husmentes'];
+    return $row;
+}
+
 switch ($method) {
     case 'GET':
         if (isset($_GET['id'])) {
@@ -47,7 +57,7 @@ switch ($method) {
             if (!$row) {
                 json_response(404, ['error' => 'A recept nem található.']);
             }
-            json_response(200, ['data' => $row]);
+            json_response(200, ['data' => normalize_recipe_row($row)]);
         }
 
         $sql = "SELECT * FROM `receptek` WHERE 1=1";
@@ -79,7 +89,10 @@ switch ($method) {
         }
         $stmt->execute();
         $res = $stmt->get_result();
-        $rows = $res->fetch_all(MYSQLI_ASSOC);
+        $rows = [];
+        while ($row = $res->fetch_assoc()) {
+            $rows[] = normalize_recipe_row($row);
+        }
         $stmt->close();
 
         json_response(200, ['data' => $rows]);
@@ -91,13 +104,13 @@ switch ($method) {
         }
 
         $data = read_json_body();
-        $cim = trim($data['cim'] ?? '');
-        $szerzo = trim($data['szerzo'] ?? '');
-        $evszak = $data['evszak'] ?? '';
+        $cim = trim((string)($data['cim'] ?? ''));
+        $szerzo = trim((string)($data['szerzo'] ?? ''));
+        $evszak = (string)($data['evszak'] ?? '');
         $husmentes = isset($data['husmentes']) ? (int)(bool)$data['husmentes'] : 0;
-        $leiras = trim($data['leiras'] ?? '');
-        $hozzavalok = trim($data['hozzavalok'] ?? '');
-        $elkeszites = trim($data['elkeszites'] ?? '');
+        $leiras = trim((string)($data['leiras'] ?? ''));
+        $hozzavalok = trim((string)($data['hozzavalok'] ?? ''));
+        $elkeszites = trim((string)($data['elkeszites'] ?? ''));
 
         if ($cim === '' || $szerzo === '' || !in_array($evszak, ['tavasz', 'nyar', 'osz', 'tel'], true) || $hozzavalok === '' || $elkeszites === '') {
             json_response(400, ['error' => 'Hiányzó vagy érvénytelen kötelező mezők.']);
@@ -109,9 +122,10 @@ switch ($method) {
         );
         $stmt->bind_param('isssisss', $userId, $cim, $szerzo, $evszak, $husmentes, $leiras, $hozzavalok, $elkeszites);
         if (!$stmt->execute()) {
+            $stmt->close();
             json_response(500, ['error' => 'Mentési hiba.']);
         }
-        $newId = $conn->insert_id;
+        $newId = (int)$conn->insert_id;
         $stmt->close();
 
         json_response(201, ['id' => $newId, 'message' => 'Recept létrehozva.']);
@@ -140,17 +154,19 @@ switch ($method) {
         if (!$existing) {
             json_response(404, ['error' => 'A recept nem található.']);
         }
-        if (current_user_role() !== 'admin' && (int)$existing['felhasznalo_id'] !== $userId) {
+
+        $ownerId = $existing['felhasznalo_id'] !== null ? (int)$existing['felhasznalo_id'] : null;
+        if (current_user_role() !== 'admin' && ($ownerId === null || $ownerId !== $userId)) {
             json_response(403, ['error' => 'Nincs jogosultság a módosításhoz.']);
         }
 
-        $cim = trim($data['cim'] ?? '');
-        $szerzo = trim($data['szerzo'] ?? '');
-        $evszak = $data['evszak'] ?? '';
+        $cim = trim((string)($data['cim'] ?? ''));
+        $szerzo = trim((string)($data['szerzo'] ?? ''));
+        $evszak = (string)($data['evszak'] ?? '');
         $husmentes = isset($data['husmentes']) ? (int)(bool)$data['husmentes'] : 0;
-        $leiras = trim($data['leiras'] ?? '');
-        $hozzavalok = trim($data['hozzavalok'] ?? '');
-        $elkeszites = trim($data['elkeszites'] ?? '');
+        $leiras = trim((string)($data['leiras'] ?? ''));
+        $hozzavalok = trim((string)($data['hozzavalok'] ?? ''));
+        $elkeszites = trim((string)($data['elkeszites'] ?? ''));
 
         if ($cim === '' || $szerzo === '' || !in_array($evszak, ['tavasz', 'nyar', 'osz', 'tel'], true) || $hozzavalok === '' || $elkeszites === '') {
             json_response(400, ['error' => 'Hiányzó vagy érvénytelen kötelező mezők.']);
@@ -162,7 +178,10 @@ switch ($method) {
              WHERE `id` = ?"
         );
         $stmt->bind_param('sssisssi', $cim, $szerzo, $evszak, $husmentes, $leiras, $hozzavalok, $elkeszites, $id);
-        $stmt->execute();
+        if (!$stmt->execute()) {
+            $stmt->close();
+            json_response(500, ['error' => 'Frissítési hiba.']);
+        }
         $stmt->close();
 
         json_response(200, ['message' => 'Recept frissítve.']);
@@ -187,13 +206,18 @@ switch ($method) {
         if (!$existing) {
             json_response(404, ['error' => 'A recept nem található.']);
         }
-        if (current_user_role() !== 'admin' && (int)$existing['felhasznalo_id'] !== $userId) {
+
+        $ownerId = $existing['felhasznalo_id'] !== null ? (int)$existing['felhasznalo_id'] : null;
+        if (current_user_role() !== 'admin' && ($ownerId === null || $ownerId !== $userId)) {
             json_response(403, ['error' => 'Nincs jogosultság a törléshez.']);
         }
 
         $stmt = $conn->prepare("DELETE FROM `receptek` WHERE `id` = ?");
         $stmt->bind_param('i', $id);
-        $stmt->execute();
+        if (!$stmt->execute()) {
+            $stmt->close();
+            json_response(500, ['error' => 'Törlési hiba.']);
+        }
         $stmt->close();
 
         json_response(200, ['message' => 'Recept törölve.']);
