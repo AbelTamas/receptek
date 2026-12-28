@@ -16,7 +16,8 @@ function current_user_id(): ?int {
 }
 
 function current_user_role(): string {
-    return $_SESSION['user_role'] ?? 'user';
+    $role = $_SESSION['user_role'] ?? ($_SESSION['szerep'] ?? 'user');
+    return is_string($role) && $role !== '' ? $role : 'user';
 }
 
 function read_json_body(): array {
@@ -104,7 +105,11 @@ switch ($method) {
         }
 
         $data = read_json_body();
-        $cim = trim((string)($data['cim'] ?? ''));
+        if (!array_key_exists('cim', $data) || !is_string($data['cim'])) {
+            json_response(400, ['error' => 'A cím mezőnek szövegnek kell lennie.']);
+        }
+
+        $cim = trim($data['cim']);
         $szerzo = trim((string)($data['szerzo'] ?? ''));
         $evszak = (string)($data['evszak'] ?? '');
         $husmentes = isset($data['husmentes']) ? (int)(bool)$data['husmentes'] : 0;
@@ -160,7 +165,11 @@ switch ($method) {
             json_response(403, ['error' => 'Nincs jogosultság a módosításhoz.']);
         }
 
-        $cim = trim((string)($data['cim'] ?? ''));
+        if (!array_key_exists('cim', $data) || !is_string($data['cim'])) {
+            json_response(400, ['error' => 'A cím mezőnek szövegnek kell lennie.']);
+        }
+
+        $cim = trim($data['cim']);
         $szerzo = trim((string)($data['szerzo'] ?? ''));
         $evszak = (string)($data['evszak'] ?? '');
         $husmentes = isset($data['husmentes']) ? (int)(bool)$data['husmentes'] : 0;

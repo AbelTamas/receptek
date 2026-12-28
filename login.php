@@ -31,6 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_id'] = (int) $user['id'];
                 $_SESSION['username'] = $user['felhasznalonev'];
                 $_SESSION['szerep'] = $user['szerep'] ?? 'user';
+                $_SESSION['user_role'] = $_SESSION['szerep'];
 
                 header("Location: index.php");
                 exit();
@@ -94,3 +95,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 </body>
 </html>
+```[cite: 6]
