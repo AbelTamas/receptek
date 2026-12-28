@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS `felhasznalok` (
 --
 
 INSERT INTO `felhasznalok` (`id`, `felhasznalonev`, `jelszo_hash`, `szerep`, `letrehozva`) VALUES
-(1, 'admin', '$2y$10$ZYFdMd8FG6g2ll.zTZ8cAOkbvCfm63tGzgMo7u.v7I5RkE43nKrda', 'admin', '2026-12-27 16:59:33');
+(1, 'admin', '$2y$10$nuLeZy5q4OTEK0vDJNwYj.R9iy.j5u9LugGjKCvTbBIjS5yXnzDU6', 'admin', '2026-12-27 16:59:33');
 
 -- --------------------------------------------------------
 
