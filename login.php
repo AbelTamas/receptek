@@ -9,17 +9,37 @@ if (isset($_SESSION['user_id'])) {
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $felhasznalonev = trim($_POST['felhasznalonev']);
-    $jelszo = trim($_POST['jelszo']);
+    $felhasznalonev = trim((string) ($_POST['felhasznalonev'] ?? ''));
+    $jelszo = (string) ($_POST['jelszo'] ?? '');
 
-    // Ideiglenes egyszerű ellenőrzés a teszteléshez
-    if ($felhasznalonev === 'admin' && $jelszo === 'admin123') {
-        $_SESSION['user_id'] = 1;
-        $_SESSION['username'] = 'admin';
-        header("Location: index.php");
-        exit();
+    if ($felhasznalonev === '' || $jelszo === '') {
+        $error = "Kérjük, add meg a felhasználónevet és a jelszót!";
     } else {
-        $error = "Helytelen felhasználónév vagy jelszó!";
+        $stmt = $conn->prepare(
+            "SELECT id, felhasznalonev, jelszo_hash, szerep FROM felhasznalok WHERE felhasznalonev = ? LIMIT 1"
+        );
+
+        if ($stmt) {
+            $stmt->bind_param("s", $felhasznalonev);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $user = $result ? $result->fetch_assoc() : null;
+            $stmt->close();
+
+            if ($user && password_verify($jelszo, $user['jelszo_hash'])) {
+                session_regenerate_id(true);
+                $_SESSION['user_id'] = (int) $user['id'];
+                $_SESSION['username'] = $user['felhasznalonev'];
+                $_SESSION['szerep'] = $user['szerep'] ?? 'user';
+
+                header("Location: index.php");
+                exit();
+            }
+
+            $error = "Helytelen felhasználónév vagy jelszó!";
+        } else {
+            $error = "A bejelentkezés jelenleg nem érhető el.";
+        }
     }
 }
 ?>
@@ -58,16 +78,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="login-card">
         <h2>Bejelentkezés</h2>
         <?php if (!empty($error)): ?>
-            <p class="error-msg"><?php echo htmlspecialchars($error); ?></p>
+            <p class="error-msg"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
         <?php endif; ?>
         <form method="POST" action="login.php">
             <div class="form-group">
-                <label>Felhasználónév:</label>
-                <input type="text" name="felhasznalonev" required>
+                <label for="felhasznalonev">Felhasználónév:</label>
+                <input id="felhasznalonev" type="text" name="felhasznalonev" required autocomplete="username">
             </div>
             <div class="form-group">
-                <label>Jelszó:</label>
-                <input type="password" name="jelszo" required>
+                <label for="jelszo">Jelszó:</label>
+                <input id="jelszo" type="password" name="jelszo" required autocomplete="current-password">
             </div>
             <button type="submit">Belépés</button>
         </form>
