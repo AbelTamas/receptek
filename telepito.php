@@ -70,13 +70,3 @@ $stmt->close();
 
 echo "<h1 style='color: green;'>Siker! A hutomagnes adatbázis és a táblák készen állnak.</h1>";
 echo "<p><a href='login.php'>Tovább a bejelentkezéshez</a></p>";
-```[cite: 10]
-
----
-
-### 2. `database/hutomagnes.sql` — a cserélendő `felhasznalok` rész
-
-A dump többi része (a `kedvencek` és a 27 recept `INSERT` sora) változatlan marad; csak a `felhasznalok` alatti `INSERT` sort kell frissíteni a WampServer PHP-jával frissen legenerált `Hutomagnes123` hash-re[cite: 11]:
-
-```bash
-php -r "echo password_hash('Hutomagnes123', PASSWORD_DEFAULT) . PHP_EOL;"
