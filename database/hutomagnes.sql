@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Gép: 127.0.0.1:3306
--- Létrehozás ideje: 2026. Dec 28. 10:12
+-- Létrehozás ideje: 2027. Jan 01. 13:35
 -- Kiszolgáló verziója: 8.4.7
 -- PHP verzió: 8.3.28
 
@@ -36,14 +36,14 @@ CREATE TABLE IF NOT EXISTS `felhasznalok` (
   `letrehozva` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_felhasznalonev` (`felhasznalonev`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
 
 --
 -- A tábla adatainak kiíratása `felhasznalok`
 --
 
 INSERT INTO `felhasznalok` (`id`, `felhasznalonev`, `jelszo_hash`, `szerep`, `letrehozva`) VALUES
-(1, 'admin', '$2y$10$yF.l09Z9.w6p1n3J0x6G5u8H7k9L1m2N3o4P5q6R7s8T9u0V1w2X', 'admin', '2026-12-27 16:59:33');
+(1, 'admin', '$2y$10$nuLeZy5q4OTEK0vDJNwYj.R9iy.j5u9LugGjKCvTbBIjS5yXnzDU6', 'admin', '2026-12-27 16:59:33');
 
 -- --------------------------------------------------------
 
@@ -89,7 +89,7 @@ CREATE TABLE IF NOT EXISTS `receptek` (
   KEY `idx_evszak` (`evszak`),
   KEY `idx_husmentes` (`husmentes`),
   KEY `idx_felhasznalo_id` (`felhasznalo_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=29 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
 
 --
 -- A tábla adatainak kiíratása `receptek`
